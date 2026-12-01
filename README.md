@@ -57,7 +57,8 @@ and [Trunk](https://trunkrs.dev) (on PATH or in `.tools/bin/`; Trunk fetches
 `wasm-bindgen` and `wasm-opt` itself). Everything else is Rust; the recipes
 that need `geckodriver` install it into `.tools/` on first use. Use Trunk's
 release binary: building it from source fails with GCC 16 and clang 23,
-which reject the AVX-512 code in its bundled `libdeflate`.
+which reject the AVX-512 code in its bundled `libdeflate`. The version
+pages.yml installs is the one CI builds with.
 
 ```sh
 just              # list the tasks
@@ -191,6 +192,14 @@ Actions), and monthly with Tatoeba's newer exports. The built data is
 cached for the month (rebuilt sooner when the code that builds it
 changes), the exports too. Pages compresses with gzip itself (it neither makes nor
 serves brotli, 194 KB here), so nothing is precompressed.
+
+Pull requests are tested, built and linted, not deployed. Renovate
+(`.github/workflows/renovate.yml`, configured in `.github/renovate.json5`)
+opens them weekly for newer crates (`Cargo.lock` maintenance in one PR, a
+PR for each requirement the lockfile cannot meet), actions, the Rust image
+with `rust-version`, and the tools the workflow and the justfile pin.
+Dependabot opens the security updates. `.cargo/audit.toml` lists the
+advisories `just audit` ignores, each with the reason.
 
 ## Licences
 

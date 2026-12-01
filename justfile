@@ -4,9 +4,24 @@
 # here are pinned, like the workflow's.
 export PATH := (justfile_directory() / ".tools/bin") + ":" + env("PATH")
 
+# The tools the recipes install into .tools: the versions pages.yml
+# installs, which Renovate bumps together with these.
+zizmor := "zizmor@1.33.1"
+cargo_audit := "cargo-audit@0.23.0"
+cargo_shear := "cargo-shear@1.14.1"
+geckodriver := "geckodriver@0.37.1"
+
 # List the tasks
 default:
     @just --list --unsorted
+
+# Install a tool (crate@version, the binary named like the crate) unless
+# that version is the one on PATH
+[private]
+tool spec:
+    @{{ replace_regex(spec, "@.*", "") }} --version 2>/dev/null \
+        | grep -qwF "{{ replace_regex(spec, ".*@", "") }}" \
+        || cargo install --locked --root .tools {{ spec }}
 
 # Build the sentence data from Tatoeba's exports unless it is already there
 data:
@@ -30,8 +45,7 @@ test:
 
 # Formatting and clippy, natively and for the wasm target; the workflows
 # with zizmor
-lint:
-    @command -v zizmor >/dev/null || cargo install --locked --root .tools zizmor@1.30.1
+lint: (tool zizmor)
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
     cargo clippy -p wantype --target wasm32-unknown-unknown -- -D warnings
@@ -42,9 +56,7 @@ fmt:
     cargo fmt --all
 
 # Known vulnerabilities (RustSec) and unused dependencies
-audit:
-    @command -v cargo-audit >/dev/null || cargo install --locked --root .tools cargo-audit@0.22.2
-    @command -v cargo-shear >/dev/null || cargo install --locked --root .tools cargo-shear@1.14.0
+audit: (tool cargo_audit) (tool cargo_shear)
     cargo audit
     cargo shear
 
@@ -56,13 +68,11 @@ test-data: data
     cargo test -p wantype-core --test data -- --ignored
 
 # Release build played in headless Firefox; screenshots in target/smoke
-smoke: build
-    @command -v geckodriver >/dev/null || cargo install --locked --root .tools geckodriver@0.37.1
+smoke: build (tool geckodriver)
     cargo test -p e2e --test smoke -- --ignored
 
 # The screens as markup for the design canvas, in target/screens
-screens: build
-    @command -v geckodriver >/dev/null || cargo install --locked --root .tools geckodriver@0.37.1
+screens: build (tool geckodriver)
     cargo test -p e2e --test screens -- --ignored
 
 # Fetch Tatoeba's newer exports, if any, and rebuild the sentence data

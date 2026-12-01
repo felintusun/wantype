@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 # The Rust CI builds with (pages.yml): `cargo update` picks only crates
 # it can build.
-rust-version = "1.99"
+rust-version = "1.100.1"
 license = "MIT"
 repository = "https://github.com/felintusun/wantype"
 

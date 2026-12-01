@@ -1,0 +1,10 @@
+# cargo-audit's configuration (`just audit`).
+
+[advisories]
+ignore = [
+    # cookie 0.16: private cookies' nonces can repeat after a fork. Only the
+    # e2e tests' WebDriver client has it (fantoccini → webdriver 0.54, which
+    # still requires cookie ^0.16), without the `private` feature, so the
+    # affected code is not compiled. Drop this once webdriver moves on.
+    "RUSTSEC-2026-0594",
+]

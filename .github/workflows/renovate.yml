@@ -1,0 +1,34 @@
+# Renovate, self-hosted: weekly PRs for newer crates, the lockfile, actions,
+# the Rust image and the pinned tools (config in ../renovate.json5).
+# Dependabot keeps the security updates. Its token is the secret
+# RENOVATE_TOKEN of the environment `renovate` (deployments from main only),
+# a fine-grained token for this repository (contents, pull requests, issues
+# and workflows: read and write): PRs opened with the workflow's own token
+# start no workflows, and Pages must test them.
+name: Renovate
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    concurrency:
+      group: renovate
+      cancel-in-progress: false
+    environment: renovate
+    steps:
+      - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN }}
+          # Pinned like the actions; Renovate bumps it too.
+          renovate-version: 45.11.1@sha256:fe7aae0f0d9c4205b0bbfebb1223283560758b48b54e413f42b34cc74e65a3e0
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required

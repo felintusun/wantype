@@ -1,0 +1,66 @@
+// Renovate, self-hosted (workflows/renovate.yml), opens the version updates:
+// crates, the lockfile, actions, the Rust image with `rust-version`, and the
+// tools pages.yml and the justfile pin. Dependabot keeps the security
+// updates (Settings → Advanced Security), so Renovate's are off.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended'],
+  // The workflow runs weekly; whatever is due then is opened at once.
+  prHourlyLimit: 0,
+  vulnerabilityAlerts: {
+    enabled: false,
+  },
+  // `cargo update` in one PR: every semver-compatible update, transitive
+  // ones too. The resolver keeps to crates that build with `rust-version`.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['at any time'],
+  },
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'The tools pages.yml installs (`tool: just@…,trunk@…`)',
+      managerFilePatterns: ['/^\\.github/workflows/pages\\.yml$/'],
+      matchStrings: ['[ ,](?<depName>[a-z][a-z-]*)@(?<currentValue>\\d+\\.\\d+\\.\\d+)'],
+      datasourceTemplate: 'crate',
+      // Exact versions: cargo's versioning would read 1.2.3 as ^1.2.3.
+      versioningTemplate: 'semver',
+    },
+    {
+      customType: 'regex',
+      description: 'The tools the justfile installs into .tools',
+      managerFilePatterns: ['/^justfile$/'],
+      matchStrings: ['"(?<depName>[a-z][a-z-]*)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      datasourceTemplate: 'crate',
+      versioningTemplate: 'semver',
+    },
+    {
+      customType: 'regex',
+      description: 'The Rust the CI image has, as `rust-version`',
+      managerFilePatterns: ['/^Cargo\\.toml$/'],
+      matchStrings: ['rust-version = "(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      depNameTemplate: 'rust',
+      datasourceTemplate: 'docker',
+    },
+  ],
+  packageRules: [
+    {
+      description: 'The CI image and `rust-version` move together',
+      matchDepNames: ['rust'],
+      groupName: 'Rust',
+    },
+    {
+      description: 'The justfile and pages.yml pin the same tool versions',
+      matchManagers: ['custom.regex'],
+      matchDatasources: ['crate'],
+      groupName: 'tools',
+    },
+    {
+      description: 'Actions, apart from major versions',
+      matchManagers: ['github-actions'],
+      matchDatasources: ['github-tags'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
+      groupName: 'actions',
+    },
+  ],
+}
