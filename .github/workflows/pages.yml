@@ -37,7 +37,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
-          tool: just@1.59.0,trunk@0.22.2
+          tool: just@1.60.0,trunk@0.22.3
       # The data is rebuilt once a month, with Tatoeba's newer exports, or
       # when the code that builds it changes; the exports (≈ 170 MB) are
       # downloaded once a month. The cache keys change with the month.
@@ -83,7 +83,7 @@ jobs:
       # The versions `just lint` and `just audit` install.
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
-          tool: just@1.59.0,zizmor@1.33.1,cargo-audit@0.23.0,cargo-shear@1.14.1
+          tool: just@1.60.0,zizmor@1.33.1,cargo-audit@0.23.0,cargo-shear@1.14.1
       - run: just lint
       - run: just audit
 
