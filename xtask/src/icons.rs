@@ -41,7 +41,12 @@ pub fn icons() -> Result<(), Error> {
 fn svg() -> Result<usvg::Tree, Error> {
     let path = public().join("favicon.svg");
     let data = at(&path, fs::read(&path))?;
-    usvg::Tree::from_data(&data, &usvg::Options::default()).map_err(Error::Svg)
+    usvg::Tree::from_data(
+        &data,
+        &usvg::Options::default(),
+        &usvg::Resolvers::default(),
+    )
+    .map_err(Error::Svg)
 }
 
 /// The SVG as a `size` px square PNG.

@@ -19,6 +19,6 @@ bzip2 = "0.6"
 sha2 = "0.11"
 base64 = "0.23"
 # The PNG icons, rendered from the SVG (no text or images in it).
-resvg = { version = "0.48.1", default-features = false }
+resvg = { version = "0.51.0", default-features = false }
 # Its encoder's error type (tiny-skia's dependency).
 png = { version = "0.18.1", default-features = false }
