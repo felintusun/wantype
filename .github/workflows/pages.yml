@@ -26,7 +26,7 @@ jobs:
       cancel-in-progress: true
     # Debian 13 with Rust 1.100.1, pinned like the actions.
     container:
-      image: rust:1.100.1-trixie@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674
+      image: rust:1.100.1-trixie@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f
     permissions:
       contents: read # check out the code
     steps:
@@ -69,7 +69,7 @@ jobs:
       group: lint-${{ github.ref }}
       cancel-in-progress: true
     container:
-      image: rust:1.100.1-trixie@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674
+      image: rust:1.100.1-trixie@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f
     permissions:
       contents: read # check out the code
     steps:
